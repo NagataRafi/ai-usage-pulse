@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 
 from src.database import UsageDatabase
 from src.proxy import ProxyController
+from src.watcher import SessionWatcher
 
 LOGGER = logging.getLogger(__name__)
 
@@ -30,9 +31,11 @@ class TrayApplication:
         proxy: ProxyController,
         database: UsageDatabase,
         data_dir: str | Path = "data",
+        watcher: SessionWatcher | None = None,
     ) -> None:
         self.proxy = proxy
         self.database = database
+        self.watcher = watcher
         self.data_dir = Path(data_dir).resolve()
         self.icon = pystray.Icon(
             "ai-usage-pulse",
@@ -40,6 +43,7 @@ class TrayApplication:
             "AI Usage Pulse",
             menu=pystray.Menu(
                 pystray.MenuItem(lambda _: self._proxy_status(), None, enabled=False),
+                pystray.MenuItem(lambda _: self._watcher_status(), None, enabled=False),
                 pystray.MenuItem(lambda _: self._today_status(), None, enabled=False),
                 pystray.MenuItem(lambda _: self._month_status(), None, enabled=False),
                 pystray.Menu.SEPARATOR,
@@ -59,6 +63,10 @@ class TrayApplication:
             f"Hari ini: {summary.input_tokens + summary.output_tokens:,} token | "
             f"${summary.cost_usd:.4f} / Rp{summary.cost_idr:,.0f}"
         )
+
+    def _watcher_status(self) -> str:
+        active = self.watcher is not None and self.watcher.is_running
+        return f"Watcher VS Code: {'Aktif' if active else 'Berhenti'}"
 
     def _month_status(self) -> str:
         summary = self.database.month_summary()

@@ -3,5 +3,6 @@ __pycache__/
 .venv/
 data/*.db
 data/*.log
+data/watcher_state.json
 .env
 .pytest_cache/

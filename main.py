@@ -9,6 +9,7 @@ from src.database import UsageDatabase
 from src.pricing import PricingEngine
 from src.proxy import ProxyController
 from src.tray import TrayApplication
+from src.watcher import SessionWatcher
 
 
 def main() -> None:
@@ -23,12 +24,22 @@ def main() -> None:
     database = UsageDatabase(data_dir / "usage.db")
     pricing = PricingEngine(root / "config" / "pricing.json")
     proxy = ProxyController(database, pricing)
-    tray = TrayApplication(proxy, database, root / "data")
+    watcher = SessionWatcher(
+        database, pricing, state_path=data_dir / "watcher_state.json"
+    )
+    tray = TrayApplication(proxy, database, data_dir, watcher)
 
     try:
+        try:
+            watcher.start()
+        except Exception:
+            logging.getLogger(__name__).exception("Unable to start VS Code session watcher")
         tray.run()
     finally:
-        proxy.stop()
+        try:
+            watcher.stop()
+        finally:
+            proxy.stop()
 
 
 if __name__ == "__main__":

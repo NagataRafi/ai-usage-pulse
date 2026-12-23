@@ -1,4 +1,4 @@
-# Sesi implementasi awal — v1.0.0
+# Catatan implementasi — v1.1.0
 
 ## Selesai
 
@@ -11,8 +11,22 @@
 - UI Windows System Tray dengan kontrol proxy dan ringkasan harian/bulanan.
 - Dokumentasi instalasi, integrasi Base URL, arsitektur, dan tes unit.
 
-## Rencana v1.1.0
+## Pembaruan v1.1.0
 
-- CLI dashboard baca-saja untuk agregasi dan riwayat database SQLite.
-- Filter rentang waktu/provider/model dan ekspor laporan.
-- Konfigurasi tarif/kurs serta provider yang dapat dikelola tanpa mengedit JSON.
+- Hybrid Mode memantau `workspaceStorage` dan `globalStorage` VS Code, termasuk
+  `chatSessions/*.json` dan perubahan JSON di `state.vscdb`.
+- Riwayat yang sudah ada dijadikan baseline; hash turn, settle period, dan
+  `source_key` unik mencegah prompt/respons dihitung ganda.
+- Token sesi dihitung lokal menggunakan `tiktoken`, ditaksir biayanya dari
+  konfigurasi harga, lalu dicatat dengan provider `vscode-copilot`.
+- `logs` menjadi tabel agregasi bersama; data `usage` lama dimigrasikan sekali
+  dan penulisan proxy tetap kompatibel.
+- CLI Rich menyediakan ringkasan harian/7 hari/bulanan, provider/model, grafik
+  token per hari, dan 10 aktivitas terbaru. `--days` mengubah rentang rincian,
+  sementara `--watch` memperbarui setiap lima detik.
+
+## Pengembangan selanjutnya
+
+- Filter provider/model serta ekspor laporan dari CLI.
+- Konfigurasi tarif/kurs yang dapat dikelola lewat UI.
+- Dukungan parser tambahan saat format penyimpanan sesi VS Code berubah.
